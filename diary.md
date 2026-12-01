@@ -77,6 +77,12 @@ Ce choix est consigné dans le journal initial du 16 septembre. Il représente u
 - Ajout des guides de conception KiCad dans `hardware/kicad/`.
 - Ces guides constituent des références de conception ; aucun schéma ni routage KiCad du convertisseur n'est encore présent dans le dépôt.
 
+### 2026-12-01 — Choix du driver de grille pour le deuxième rendu
+
+- Choix du **STMicroelectronics STGAP2SICDTR**, à raison de deux circuits doubles pour les quatre MOSFET C3M0060065D du pont en H.
+- Vérification des besoins de commande : $V_{GS}=-4/+15$ V, plage de sortie de 19 V, $Q_g=46$ nC et courants de grille estimés à 1,55 A en source et 1,91 A en absorption dans les hypothèses retenues.
+- Justification et sources ajoutées à `docs/rendus/02/chapitres/4_Driver.tex`. Le dimensionnement des alimentations et des résistances de grille ainsi que la validation du schéma restent à faire.
+
 ## 3. Sources
 
 ### Documents du projet
@@ -104,15 +110,15 @@ Ce choix est consigné dans le journal initial du 16 septembre. Il représente u
 
 1. Vérifier l'ouverture du modèle thermique portable sur une seconde installation PLECS.
 2. Valider la commande en temps réel sur la RT-BOX et archiver les preuves de mesure.
-3. Poursuivre le dimensionnement du driver, du snubber et des protections.
+3. Poursuivre le dimensionnement du snubber, des alimentations et résistances de grille, et des protections.
 4. Créer le schéma puis le PCB quatre couches sous KiCad avant le jalon du 13 décembre 2026.
 
 ## 6. Suivi du deuxième rendu
 
 - [x] Rappeler le cahier des charges
 - [x] Définir l’architecture générale du pont en H
-- [ ] Choisir le driver de grille isolé
-- [ ] Calculer le courant de grille
+- [x] Choisir le driver de grille isolé (STGAP2SICDTR, sélection pour l'étude)
+- [x] Estimer le courant de grille à partir des données du MOSFET
 - [ ] Dimensionner les résistances de grille
 - [ ] Dimensionner les alimentations isolées des drivers
 - [ ] Définir le temps mort

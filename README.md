@@ -102,6 +102,14 @@ The first submission and the corresponding report are archived under `docs/rendu
 
 The report distinguishes offline results from real-time measurements; successful execution on the physical RT-BOX still requires separate evidence.
 
+## Second Milestone
+
+The STMicroelectronics `STGAP2SICDTR` dual isolated gate driver has been
+selected for further design work (two ICs for the H-bridge). The selection
+rationale and preliminary gate-drive calculations are in
+`docs/rendus/02/chapitres/4_Driver.tex`. Gate supplies, resistors, schematic
+and PCB validation are still pending.
+
 ## Repository Structure
 
 ```text
