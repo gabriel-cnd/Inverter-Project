@@ -1,3 +1,79 @@
 \section{Dimensionnement du snubber RC}
 
-% Définir les hypothèses, calculer R et C, puis estimer les pertes.
+\subsection{Courant commuté et objectif de tension}
+
+Le pont en H délivre 1 kW sous 230 V efficaces à partir d'un bus de 400 V.
+Sous l'hypothèse d'une charge sinusoïdale à facteur de puissance un, le courant
+efficace de sortie est $1000/230=4{,}35$ A et sa crête vaut $6{,}15$ A.
+Le courant moyen de 2,5 A côté bus n'est donc pas le courant maximal à
+l'extinction d'un MOSFET. L'ondulation de courant à 40 kHz, le facteur de
+puissance et une éventuelle surcharge restent à ajouter au cas dimensionnant.
+
+Le C3M0060065D est spécifié pour $V_{DS}=650$ V. On prend provisoirement une
+surtension visée de $10\,\%$ du bus, soit 40 V et une crête cible de 440 V.
+Cette cible de conception ne constitue pas une crête garantie : elle devra être
+comparée à la tension du bus maximale et aux mesures de commutation.
+
+\subsection{Inductance parasite et ordre de grandeur de la capacité}
+
+L'implantation n'étant pas connue, $L_{\mathrm{boucle}}=100$ nH est uniquement
+un scénario de calcul. À 6,15 A, son énergie est
+\begin{equation}
+ E_L=\frac12 L_{\mathrm{boucle}}I_{\mathrm{off}}^2\simeq1{,}89\ \mu\mathrm{J}.
+\end{equation}
+Un modèle LC idéal donne, pour une oscillation de 40 V autour du bus,
+\begin{equation}
+ C_{\mathrm{eff}}\simeq\frac{L_{\mathrm{boucle}}I_{\mathrm{off}}^2}
+ {\Delta V^2}\simeq2{,}36\ \mathrm{nF}.
+\end{equation}
+Cette capacité est celle du nœud de commutation dans le modèle idéal ; ce
+n'est pas directement la capacité du snubber RC série. Le $C_{oss}$ du MOSFET
+est non linéaire : sa fiche indique 80 pF typiques à 600 V, valeur qui ne
+permet pas de soustraire précisément sa contribution près de 400 V. La
+résistance et les inductances du trajet RC modifient également la première
+crête. L'estimation de 2,36 nF ne valide donc pas à elle seule un condensateur
+de 2,7 nF, ni la cible de 440 V.
+
+\subsection{Variante retenue pour la simulation}
+
+On propose un RC série aux bornes de chaque MOSFET, avec un condensateur
+Knowles Syfer \textbf{1206Y1K00471JAT} de 470 pF, $\pm5\,\%$, C0G, 1 kV,
+et une résistance Vishay \textbf{LTO050F10R00JTE3} de 10 $\Omega$,
+$\pm5\,\%$, série LTO 50. Ce choix limite les pertes attendues, mais ne
+garantit pas la crête de 440 V. À titre indicatif seulement, le modèle LC
+sans résistance, avec $C_{oss}=80$ pF supposé constant, conduirait à environ
+$6{,}15\sqrt{100\,\mathrm{nH}/(470+80)\,\mathrm{pF}}=83$ V de surtension.
+Ce résultat n'est pas une prédiction de la crête du RC réel.
+
+La constante de temps nominale $RC$ vaut 4,7 ns. La résistance LTO 50 admet
+500 V sur son élément et son inductance spécifiée peut atteindre 0,1 $\mu$H ;
+la longueur de ses connexions devra donc être minimisée et modélisée.
+La tension nominale de 1 kV du condensateur est supérieure aux 400 V du bus
+et à la crête cible de 440 V. La tension instantanée sur la résistance et les
+contraintes impulsionnelles du condensateur restent à vérifier sur les formes
+d'onde simulées.
+
+Pour une charge et une décharge complètes du condensateur entre 0 et 400 V
+à chaque période de commutation, l'ordre de grandeur de la perte résistive est
+\begin{equation}
+ P_R\simeq C V_{DC}^{2}f_{sw}
+ =470\,\mathrm{pF}\,(400\,\mathrm{V})^2(40\,\mathrm{kHz})
+ \simeq3{,}0\,\mathrm{W}
+\end{equation}
+par branche active à 40 kHz. La fréquence effective des cycles dépend de la
+modulation ; le calcul doit être repris avec les formes d'onde réelles.
+La puissance de 50 W de la LTO 50 exige un dissipateur et une température de
+boîtier de 25 $^\circ$C ; à l'air libre et à 25 $^\circ$C, sa limite est 2,5 W.
+Un refroidissement adapté est donc nécessaire même pour cette variante.
+À titre de comparaison, le RC initial de 2,7 nF et 22 $\Omega$ donnerait
+17,3 W par branche selon le même modèle de cycles complets.
+
+La validation finale requiert une simulation de commutation incluant
+$C_{oss}(V)$, le driver, les inductances de connexion et le chemin du bus,
+pour plusieurs valeurs de $L_{\mathrm{boucle}}$, de courant et de tension bus.
+On y relèvera $V_{DS}$ maximal, le courant et la tension de chaque composant,
+la perte moyenne et la température de la résistance. Une mesure sur le PCB
+confirmera ensuite la surtension et l'amortissement.
+
+Sources : fiches Knowles et Vishay archivées dans \texttt{datasheets/}, et
+fiche Wolfspeed C3M0060065D archivée dans le même dossier.
