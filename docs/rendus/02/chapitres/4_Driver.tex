@@ -1,54 +1,121 @@
+\clearpage
 \section{Dimensionnement du driver de grille}
 
-\subsection{Exigences du MOSFET choisi}
+\subsection{Fonction et domaines d'alimentation}
 
-Le pont en H comporte quatre MOSFET SiC Wolfspeed C3M0060065D. Leur fiche technique
-indique une commande de grille en fonctionnement de $V_{GS}=-4/+15$ V. La plage
-d'alimentation nécessaire à la sortie du driver est donc de $15-(-4)=19$ V.
-Ces tensions sont définies par rapport à la source de chaque MOSFET. Les deux
-interrupteurs hauts nécessitent chacun un domaine de pilotage flottant distinct ;
-les deux interrupteurs bas peuvent partager la référence du retour du bus continu.
-Il faut quatre commandes indépendantes réparties sur trois domaines de référence.
+Un driver transforme les signaux PWM de la carte de contrôle en impulsions
+de courant capables de charger et décharger rapidement la grille d'un
+MOSFET. La tension de grille se mesure toujours entre grille et source.
+Pour le C3M0060065D, Wolfspeed préconise $V_{GS}=-4/+15$ V en fonctionnement
+et limite les transitoires à $-8/+19$ V \cite{wolfspeed}. Le niveau positif
+recommandé est 15 V avec une tolérance de $\pm5\,\%$.
 
-À $V_{DS}=400$ V, $I_D=13{,}2$ A et pour $V_{GS}=-4/+15$ V, la charge totale de grille
-typique est $Q_g=46$ nC. À $f_{sw}=40$ kHz, le courant moyen associé à la charge
-de grille est $Q_g f_{sw}=1{,}84$ mA par MOSFET. La puissance moyenne de commande
-des grilles est estimée à
-\begin{equation}
-    P_{g,\mathrm{tot}}=4 Q_g(15-(-4))f_{sw}\simeq 0{,}140\ \mathrm{W}.
+\begin{figure}[H]
+\centering
+\input{figures/domaines_driver.tikz}
+\caption{Deux drivers et trois domaines de grille. Les lignes vertes
+identifient les domaines alimentant chaque canal ; les lignes pointillées
+figurent les signaux logiques. Chaque domaine doit fournir $+15/-4$ V
+par rapport à la source du MOSFET correspondant.}
+\label{fig:domaines}
+\end{figure}
+
+Pour obtenir les deux niveaux de commande, l'alimentation secondaire de
+chaque canal vaut 19 V entre \texttt{VH} et \texttt{GNDISO}, tandis que la
+source du MOSFET se place à 4 V au-dessus de \texttt{GNDISO}. Le rail haut
+est alors à $+15$ V et le rail bas à $-4$ V par rapport à cette source.
+Ce montage exige deux domaines flottants pour les MOSFET hauts et un domaine
+référencé au retour du bus pour les deux bas. Le côté logique des drivers
+accepte 3,1 à 5,5 V \cite{stgap}.
+
+\subsection{Charge de grille et courant requis}
+
+La fiche Wolfspeed donne une charge de grille typique de 46 nC, mesurée à
+$V_{DS}=400$ V, $I_D=13{,}2$ A et $V_{GS}=-4/+15$ V \cite{wolfspeed}.
+Cette valeur estime la charge transférée à chaque cycle, mais elle ne
+représente pas une limite maximale garantie. À 40 kHz, le courant moyen de
+charge par grille est
+\begin{equation}\label{eq:igateavg}
+ I_{g,\mathrm{moy}}=Q_g f_{sw}
+ =(46\times10^{-9}\ \mathrm{C})(40\times10^3\ \mathrm{s}^{-1})
+ =1{,}84\ \mathrm{mA}.
 \end{equation}
-Ce résultat ne comprend ni la consommation propre des drivers ni les pertes des
-alimentations. Le courant commuté réel diffère aussi des conditions de mesure de
-$Q_g$ ; cette valeur sert donc de point de départ au dimensionnement.
+Avec quatre grilles commandées sur toute la période, la puissance idéale
+fournie au circuit de grille est
+\begin{equation}\label{eq:pgate}
+ P_{g,\mathrm{tot}}=4Q_g\Delta V_{GS}f_{sw}
+ =4(46\times10^{-9}\ \mathrm{C})(19\ \mathrm{V})
+ (40\times10^3\ \mathrm{s}^{-1})\simeq0{,}140\ \mathrm{W}.
+\end{equation}
+Il s'agit d'une estimation pour les quatre canaux. Les courants de repos,
+les pertes des alimentations et la variation de charge avec les conditions
+de commutation s'ajoutent à cette valeur.
 
-La résistance interne de grille vaut typiquement $R_{G,\mathrm{int}}=3\ \Omega$.
-En prenant provisoirement $R_{G,\mathrm{ext}}=2{,}5\ \Omega$, valeur utilisée dans
-les essais du constructeur, et un plateau de Miller lu vers $6{,}5$ V, on obtient
-environ $1{,}55$ A à fournir et $1{,}91$ A à absorber pendant ce plateau. Ces
-estimations négligent la résistance de sortie du driver et ne constituent pas
-des courants de crête garantis dans le montage final.
+Wolfspeed donne $R_{G,\mathrm{int}}=3\ \Omega$ typiques. Si l'on adopte
+provisoirement $R_{G,\mathrm{ext}}=2{,}5\ \Omega$, comme dans ses essais,
+et un plateau de Miller lu vers $V_M=6{,}5$ V, les courants simplifiés
+pendant ce plateau sont
+\begin{equation}\label{eq:igatepeak}
+ \begin{aligned}
+ I_{g,\mathrm{on}}&\approx
+ \frac{15-6{,}5}{3+2{,}5}\ \frac{\mathrm{V}}{\Omega}
+ =1{,}55\ \mathrm{A},\\
+ I_{g,\mathrm{off}}&\approx
+ \frac{6{,}5-(-4)}{3+2{,}5}\ \frac{\mathrm{V}}{\Omega}
+ =1{,}91\ \mathrm{A}.
+ \end{aligned}
+\end{equation}
+L'estimation omet la résistance de sortie du driver et les inductances du
+circuit de grille. ST publie des résistances de sortie typiques d'environ
+1,25 $\Omega$ à l'allumage et 1,1 $\Omega$ à l'extinction, mesurées à
+100 mA \cite{stgap}. Les valeurs de l'équation \eqref{eq:igatepeak} sont
+donc des ordres de grandeur, pas les pointes assurées sur le PCB.
 
-\subsection{Driver retenu pour la poursuite de la conception}
+\subsection{Adéquation du circuit retenu}
 
-Le \textbf{STMicroelectronics STGAP2SICDTR} est retenu. Deux circuits à deux
-canaux assurent les quatre commandes. La fiche du fabricant annonce une capacité
-de $4$ A en source et en absorption, une alimentation de sortie jusqu'à $26$ V,
-et une tension différentielle admissible de $\pm 1700$ V entre les références
-des deux canaux. Ces valeurs couvrent les besoins précédents. Les sorties
-séparées d'allumage et d'extinction permettent d'ajuster les deux résistances
-de grille ; le composant comporte également une pince Miller et un
-interverrouillage configurable. La fréquence maximale annoncée de $1$ MHz
-dépasse les $40$ kHz du projet.
+Deux STGAP2SICDTR, chacun à deux canaux, fournissent les quatre commandes.
+La capacité de courant annoncée par ST est de 4 A en source et en
+absorption à 25 $^\circ$C. L'alimentation de sortie admissible atteint
+26 V : les 19 V demandés y entrent. La différence admissible entre les
+références des deux secondaires est de $\pm1700$ V, et la tension répétitive
+d'isolement primaire-secondaire est de 1200 V crête \cite{stgap}.
+Ces grandeurs soutiennent le choix pour un bus nominal de 400 V ; elles
+ne dispensent pas de vérifier les distances d'isolement sur le PCB.
 
-Une vérification de disponibilité chez DigiKey Suisse, effectuée le
-1\textsuperscript{er} décembre 2026, indiquait un prix unitaire de
-2{,}84 CHF hors TVA en quantité un, soit 5{,}68 CHF pour deux circuits.
-Ce montant ne comprend pas les alimentations isolées ni les composants
-périphériques. Le composant est ainsi retenu pour l'étude et non encore validé
-sur un schéma ou un PCB : les alimentations des trois domaines, les résistances
-de grille, les distances d'isolement et le comportement en défaut restent à
-vérifier.
+Le circuit offre des sorties distinctes pour l'allumage et l'extinction,
+une pince Miller, l'UVLO et un interverrouillage configurable. Sa fréquence
+maximale spécifiée est de 1 MHz, supérieure aux 40 kHz du projet. Son délai
+de propagation est de 50 à 90 ns, typiquement 75 ns ; l'écart de
+correspondance publié est de 20 ns et la largeur minimale d'impulsion de
+sortie de 100 ns \cite{stgap}. Les temps morts et les impulsions PWM les
+plus courtes doivent tenir compte de ces valeurs, ainsi que des délais
+propres aux MOSFET.
 
-Sources : fiche Wolfspeed C3M0060065D archivée dans le dépôt,
-\url{https://www.st.com/resource/en/datasheet/stgap2sicd.pdf} et
-\url{https://www.digikey.ch/en/products/detail/stmicroelectronics/STGAP2SICDTR/15814427}.
+\subsection{Connexions et protections à vérifier}
+
+La figure \ref{fig:gate} précise le raccordement fonctionnel d'un canal.
+\begin{figure}[H]
+\centering
+\input{figures/commande_grille.tikz}
+\caption{Principe d'une commande de grille avec résistances séparées.
+Le raccordement exact de la pince Miller et des retours doit être fixé
+sur le schéma électrique.}
+\label{fig:gate}
+\end{figure}
+
+ST recommande un condensateur de 100 nF au plus près de chaque broche
+d'alimentation \texttt{VDD} et \texttt{VH}, complété par 1 à 10 $\mu$F à
+proximité \cite{stgap}. Son courant de repos maximal publié est de 1,8 mA
+par canal isolé et de 2,4 mA par circuit côté logique. Ces consommations
+s'ajoutent au courant de l'équation \eqref{eq:igateavg} pour dimensionner
+les alimentations.
+
+Le seuil UVLO de désactivation, compris entre 13,9 et 15,7 V, surveille
+$V_H-V_{\mathrm{GNDISO}}$ ; il ne surveille pas séparément le rail négatif
+par rapport à la source. La table de vérité ST indique que
+\texttt{iLOCK}=\texttt{VDD} force les deux sorties basses lorsque les deux
+entrées d'un même circuit sont hautes ; avec \texttt{iLOCK}=\texttt{GND},
+les deux sorties peuvent être hautes simultanément \cite{stgap}. Il faut
+donc raccorder les canaux d'un circuit au même bras et vérifier les broches
+\texttt{iLOCK}, \texttt{SD} et \texttt{BRAKE}. La protection du pont contre
+les surintensités reste une fonction distincte à prévoir.

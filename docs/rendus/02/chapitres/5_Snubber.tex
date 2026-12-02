@@ -1,79 +1,120 @@
 \section{Dimensionnement du snubber RC}
 
-\subsection{Courant commuté et objectif de tension}
+\subsection{Rôle et implantation de principe}
 
-Le pont en H délivre 1 kW sous 230 V efficaces à partir d'un bus de 400 V.
-Sous l'hypothèse d'une charge sinusoïdale à facteur de puissance un, le courant
-efficace de sortie est $1000/230=4{,}35$ A et sa crête vaut $6{,}15$ A.
-Le courant moyen de 2,5 A côté bus n'est donc pas le courant maximal à
-l'extinction d'un MOSFET. L'ondulation de courant à 40 kHz, le facteur de
-puissance et une éventuelle surcharge restent à ajouter au cas dimensionnant.
+À l'extinction d'un MOSFET, le courant de la boucle de commutation ne peut
+pas s'annuler instantanément. L'énergie stockée dans l'inductance parasite
+peut provoquer une surtension et une oscillation aux bornes du transistor.
+Un snubber RC série offre un autre chemin au courant transitoire et dissipe
+une partie de cette énergie dans sa résistance. Son efficacité dépend de la
+capacité, de la résistance et surtout de la boucle physique reliant ces
+composants au MOSFET. La figure \ref{fig:snubber} montre ce principe pour
+un seul interrupteur ; le même réseau est envisagé pour les quatre.
 
-Le C3M0060065D est spécifié pour $V_{DS}=650$ V. On prend provisoirement une
-surtension visée de $10\,\%$ du bus, soit 40 V et une crête cible de 440 V.
-Cette cible de conception ne constitue pas une crête garantie : elle devra être
-comparée à la tension du bus maximale et aux mesures de commutation.
+\begin{figure}[H]
+\centering
+\input{figures/snubber_rc.tikz}
+\caption{RC série entre drain et source, avec le chemin du bus et son
+inductance parasite. Le dessin est un modèle fonctionnel : les inductances
+des connexions du RC s'ajoutent à celles représentées.}
+\label{fig:snubber}
+\end{figure}
 
-\subsection{Inductance parasite et ordre de grandeur de la capacité}
+\subsection{Énergie à absorber et objectif de tension}
 
-L'implantation n'étant pas connue, $L_{\mathrm{boucle}}=100$ nH est uniquement
-un scénario de calcul. À 6,15 A, son énergie est
-\begin{equation}
- E_L=\frac12 L_{\mathrm{boucle}}I_{\mathrm{off}}^2\simeq1{,}89\ \mu\mathrm{J}.
+Le C3M0060065D est limité à $V_{DS}=650$ V \cite{wolfspeed}. À titre
+d'objectif de conception, une surtension de 10\,\% du bus nominal correspond
+à $\Delta V=40$ V et à une crête de 440 V. Cette cible n'est pas une
+spécification garantie : la tension maximale du bus et les conditions de
+commutation doivent encore être vérifiées.
+
+Pour un premier scénario, on suppose une inductance de boucle de 100 nH.
+Il s'agit d'une hypothèse de calcul, puisque l'implantation n'est pas
+connue. Avec la crête de courant de l'équation \eqref{eq:courant}, l'énergie
+de cette inductance à l'extinction vaut
+\begin{equation}\label{eq:eleak}
+ E_L=\frac{1}{2}L_{\mathrm{boucle}}I_{\mathrm{off}}^2
+ =\frac{1}{2}(100\times10^{-9}\ \mathrm{H})(6{,}15\ \mathrm{A})^2
+ =1{,}89\ \mu\mathrm{J}.
 \end{equation}
-Un modèle LC idéal donne, pour une oscillation de 40 V autour du bus,
-\begin{equation}
- C_{\mathrm{eff}}\simeq\frac{L_{\mathrm{boucle}}I_{\mathrm{off}}^2}
- {\Delta V^2}\simeq2{,}36\ \mathrm{nF}.
+Cette énergie est une mesure de l'importance du phénomène, pas l'énergie
+nécessairement absorbée en totalité par le RC : une partie peut aller dans
+les capacités du circuit ou ailleurs dans la boucle.
+
+Si un modèle LC idéal transforme entièrement l'énergie de
+l'équation \eqref{eq:eleak} en une variation de tension de 40 V sur une
+capacité équivalente, il donne
+\begin{equation}\label{eq:ceff}
+ C_{\mathrm{eff}}=\frac{2E_L}{(\Delta V)^2}
+ =\frac{2(1{,}89\ \mu\mathrm{J})}{(40\ \mathrm{V})^2}
+ =2{,}36\ \mathrm{nF}.
 \end{equation}
-Cette capacité est celle du nœud de commutation dans le modèle idéal ; ce
-n'est pas directement la capacité du snubber RC série. Le $C_{oss}$ du MOSFET
-est non linéaire : sa fiche indique 80 pF typiques à 600 V, valeur qui ne
-permet pas de soustraire précisément sa contribution près de 400 V. La
-résistance et les inductances du trajet RC modifient également la première
-crête. L'estimation de 2,36 nF ne valide donc pas à elle seule un condensateur
-de 2,7 nF, ni la cible de 440 V.
+À 6,8 A, le même calcul donnerait environ 2,89 nF. Cette capacité est
+celle du modèle idéal du nœud de commutation ; elle ne correspond pas
+directement au condensateur d'un RC série, dont la résistance limite aussi
+le courant pendant la première crête.
 
-\subsection{Variante retenue pour la simulation}
+Le $C_{oss}$ du MOSFET est non linéaire. Wolfspeed donne 80 pF typiques à
+600 V, ainsi que des valeurs équivalentes de 95 pF pour l'énergie et 132 pF
+pour le temps de charge sur 0 à 400 V \cite{wolfspeed}. Ces nombres ne
+peuvent pas être soustraits directement de l'équation \eqref{eq:ceff} pour
+fixer le condensateur. L'inductance et la résistance du trajet réel jouent
+également sur la surtension maximale.
 
-On propose un RC série aux bornes de chaque MOSFET, avec un condensateur
-Knowles Syfer \textbf{1206Y1K00471JAT} de 470 pF, $\pm5\,\%$, C0G, 1 kV,
-et une résistance Vishay \textbf{LTO050F10R00JTE3} de 10 $\Omega$,
-$\pm5\,\%$, série LTO 50. Ce choix limite les pertes attendues, mais ne
-garantit pas la crête de 440 V. À titre indicatif seulement, le modèle LC
-sans résistance, avec $C_{oss}=80$ pF supposé constant, conduirait à environ
-$6{,}15\sqrt{100\,\mathrm{nH}/(470+80)\,\mathrm{pF}}=83$ V de surtension.
-Ce résultat n'est pas une prédiction de la crête du RC réel.
+\subsection{Variante étudiée et contraintes des composants}
 
-La constante de temps nominale $RC$ vaut 4,7 ns. La résistance LTO 50 admet
-500 V sur son élément et son inductance spécifiée peut atteindre 0,1 $\mu$H ;
-la longueur de ses connexions devra donc être minimisée et modélisée.
-La tension nominale de 1 kV du condensateur est supérieure aux 400 V du bus
-et à la crête cible de 440 V. La tension instantanée sur la résistance et les
-contraintes impulsionnelles du condensateur restent à vérifier sur les formes
-d'onde simulées.
+La variante retenue pour l'étude est un condensateur Knowles Syfer de 470 pF
+avec une résistance Vishay de 10 $\Omega$, en série, aux bornes de chaque
+MOSFET. Le catalogue Knowles confirme le format 1206, le diélectrique
+C0G/NP0, la tolérance de $\pm5\,\%$ et la tension nominale de 1 kV pour
+la référence considérée \cite{knowles}. La fiche Vishay confirme la valeur
+10 $\Omega$ et la tolérance de $\pm5\,\%$ de la résistance LTO50
+\cite{vishay}. Le tableau \ref{tab:composants} rassemble les références.
 
-Pour une charge et une décharge complètes du condensateur entre 0 et 400 V
-à chaque période de commutation, l'ordre de grandeur de la perte résistive est
-\begin{equation}
- P_R\simeq C V_{DC}^{2}f_{sw}
- =470\,\mathrm{pF}\,(400\,\mathrm{V})^2(40\,\mathrm{kHz})
- \simeq3{,}0\,\mathrm{W}
+Le produit nominal de la résistance et de la capacité est
+\begin{equation}\label{eq:rc}
+ \tau=R_{sn}C_{sn}
+ =(10\ \Omega)(470\times10^{-12}\ \mathrm{F})
+ =4{,}7\ \mathrm{ns}.
 \end{equation}
-par branche active à 40 kHz. La fréquence effective des cycles dépend de la
-modulation ; le calcul doit être repris avec les formes d'onde réelles.
-La puissance de 50 W de la LTO 50 exige un dissipateur et une température de
-boîtier de 25 $^\circ$C ; à l'air libre et à 25 $^\circ$C, sa limite est 2,5 W.
-Un refroidissement adapté est donc nécessaire même pour cette variante.
-À titre de comparaison, le RC initial de 2,7 nF et 22 $\Omega$ donnerait
-17,3 W par branche selon le même modèle de cycles complets.
+Cette constante de temps caractérise le RC isolé ; elle ne prédit pas à
+elle seule l'amortissement d'une boucle de commutation. Le modèle LC sans
+résistance, qui suppose 80 pF de $C_{oss}$ constant en parallèle avec les
+470 pF, donnerait une amplitude indicative de
+\begin{equation}\label{eq:lcover}
+ \Delta V_{LC}\approx I_{\mathrm{off}}
+ \sqrt{\frac{L_{\mathrm{boucle}}}{C_{sn}+C_{oss}}}
+ =(6{,}15\ \mathrm{A})
+ \sqrt{\frac{100\ \mathrm{nH}}{470\ \mathrm{pF}+80\ \mathrm{pF}}}
+ \approx83\ \mathrm{V}.
+\end{equation}
+Ce chiffre n'est pas une prédiction de la crête du RC réel. Il montre que
+la capacité choisie ne démontre pas, par un calcul LC simplifié, l'objectif
+de 40 V.
 
-La validation finale requiert une simulation de commutation incluant
-$C_{oss}(V)$, le driver, les inductances de connexion et le chemin du bus,
-pour plusieurs valeurs de $L_{\mathrm{boucle}}$, de courant et de tension bus.
-On y relèvera $V_{DS}$ maximal, le courant et la tension de chaque composant,
-la perte moyenne et la température de la résistance. Une mesure sur le PCB
-confirmera ensuite la surtension et l'amortissement.
+La fiche LTO50 limite la tension sur l'élément résistif à 500 V et
+spécifie une inductance pouvant atteindre 0,1 $\mu$H, soit 100 nH
+\cite{vishay}. Cette valeur peut être du même ordre que l'inductance de
+boucle supposée. Le boîtier TO-220 et ses connexions demandent donc un
+examen particulier du placement. La tension nominale de 1 kV du
+condensateur est supérieure au bus de 400 V, mais le catalogue ne donne
+pas, pour la référence exacte, une limite de courant ou d'énergie
+impulsionnelle permettant de qualifier les cycles du snubber.
 
-Sources : fiches Knowles et Vishay archivées dans \texttt{datasheets/}, et
-fiche Wolfspeed C3M0060065D archivée dans le même dossier.
+Pour un condensateur entièrement chargé puis déchargé entre 0 et 400 V à
+chaque période, la perte résistive estimée est
+\begin{equation}\label{eq:prsn}
+\begin{aligned}
+ P_{R,\mathrm{cycle}}&\approx C_{sn}V_{DC}^{2}f_{sw}\\
+ &=(470\times10^{-12}\ \mathrm{F})(400\ \mathrm{V})^2
+ (40\times10^3\ \mathrm{s}^{-1})\\
+ &\approx3{,}0\ \mathrm{W}\quad\text{par RC}.
+\end{aligned}
+\end{equation}
+Cette formule suppose un cycle complet à chaque période ; la modulation
+réelle détermine la fréquence effective et l'amplitude de ces cycles.
+LTO50 supporte 50 W seulement avec un dissipateur maintenant son boîtier
+à 25 $^\circ$C ; sa limite à l'air libre et à cette température est de
+2,5 W \cite{vishay}. L'estimation de l'équation \eqref{eq:prsn} dépasse
+cette dernière limite. La puissance et la température réelles doivent être
+établies avant de figer cette résistance.

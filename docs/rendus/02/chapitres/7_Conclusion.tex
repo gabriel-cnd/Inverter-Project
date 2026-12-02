@@ -1,9 +1,17 @@
+\clearpage
 \section{Conclusion}
 
-Le driver STGAP2SICDTR et le MOSFET C3M0060065D sont retenus pour la suite
-de l'étude. Pour le snubber, un RC série de 470 pF et 10 $\Omega$ par
-MOSFET constitue le point de départ de la simulation. Sous les hypothèses
-de 100 nH et 6,15 A, les calculs seuls ne démontrent pas le respect de la
-crête visée de 440 V. L'implantation, la modulation, la surtension mesurée
-et la dissipation thermique des résistances devront être validées avant de
-figer le choix des composants.
+Le choix de deux STGAP2SICDTR est cohérent avec les quatre C3M0060065D :
+les niveaux de grille requis, les courants estimés, la fréquence de
+commutation et le nombre de canaux entrent dans les caractéristiques
+publiées. L'association d'un driver à chaque bras et la réalisation des
+alimentations $-4/+15$ V sont déterminantes pour son intégration.
+
+Le RC de 470 pF et 10 $\Omega$ par MOSFET constitue une variante à
+évaluer. Les fiches confirment les valeurs nominales des composants. Elles
+ne démontrent ni une crête de $V_{DS}$ limitée à 440 V ni la tenue thermique
+de la résistance. Dans l'hypothèse de cycles complets, la perte estimée de
+3 W par RC dépasse la limite de 2,5 W à l'air libre de la LTO50 ; son
+inductance spécifiée peut atteindre 100 nH. Une simulation avec les
+parasites du montage, suivie de mesures de commutation, est nécessaire
+pour arrêter la valeur et l'implantation du snubber.

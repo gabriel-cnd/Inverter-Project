@@ -1,0 +1,16 @@
+\begin{tikzpicture}[>=Latex,thick,font=\small,
+ comp/.style={draw,minimum width=1.5cm,minimum height=0.65cm}]
+ \node[draw,rounded corners,fill=green!7,minimum width=2.1cm,
+ minimum height=2cm,align=center] (drv) at (0,0) {Canal driver\\GON / GOFF\\CLAMP / GNDISO};
+ \node[comp,fill=orange!8] (ron) at (3.5,0.85) {$R_{g,on}$};
+ \node[comp,fill=orange!8] (roff) at (3.5,-0.85) {$R_{g,off}$};
+ \node[draw,fill=blue!5,minimum width=1.7cm,minimum height=1.0cm,
+ align=center] (mos) at (7,0) {MOSFET\\grille};
+ \draw[->] ([yshift=7pt]drv.east) -- (ron.west);
+ \draw[->] (ron.east) -- (5.6,0.85) -- (5.6,0.12) -- (mos.west);
+ \draw[->] (mos.west) -- (5.6,-0.12) -- (5.6,-0.85) -- (roff.east);
+ \draw[->] (roff.west) -- ([yshift=-7pt]drv.east);
+ \node[draw,dashed,align=center,fill=gray!5] (src) at (7,-1.65)
+ {source du MOSFET\\$4$ V au-dessus de GNDISO};
+ \draw[dashed] (mos.south) -- (src.north);
+\end{tikzpicture}

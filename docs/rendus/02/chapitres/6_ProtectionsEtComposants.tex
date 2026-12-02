@@ -1,10 +1,64 @@
-\section{Protections et sélection des composants}
+\section{Synthèse des composants et points de vérification}
 
-La nomenclature provisoire du snubber comprend quatre condensateurs Knowles
-Syfer 1206Y1K00471JAT et quatre résistances Vishay LTO050F10R00JTE3, soit
-un RC série par MOSFET. Les fiches constructeur sont archivées dans
-\texttt{datasheets/}. Chaque résistance nécessite une solution thermique à
-dimensionner après simulation des pertes. Le placement du RC et du
-condensateur de bus doit réduire la boucle de commutation ; cette contrainte
-sera traitée lors de l'implantation. Ces références constituent une variante
-de simulation et ne sont pas encore validées pour la nomenclature finale.
+\begin{table}[H]
+\centering
+\caption{Références retenues pour l'étude. Les caractéristiques indiquées
+proviennent des fiches constructeur \cite{wolfspeed,stgap,knowles,vishay}.}
+\label{tab:composants}
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+Fonction & Référence et caractéristique utile & Quantité \\
+\midrule
+MOSFET & Wolfspeed C3M0060065D ; SiC, 650 V, commande $-4/+15$ V & 4 \\
+Driver & STMicroelectronics STGAP2SICDTR ; deux canaux isolés, 4 A annoncés & 2 \\
+Condensateur RC & Knowles Syfer 1206Y1K00471JAT ; 470 pF, C0G/NP0, 1 kV & 4 \\
+Résistance RC & Vishay LTO050F10R00JTE3 ; 10 $\Omega$, série LTO50 & 4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La référence Knowles utilise une terminaison FlexiCap étamée ; le code
+\texttt{A} désigne le diélectrique C0G/NP0 de la série approuvée AEC-Q200
+\cite{knowles}. La puissance 50 W annoncée pour la LTO50 ne correspond
+pas à son fonctionnement à l'air libre : il faut utiliser les conditions
+thermiques explicitées au chapitre 5 \cite{vishay}.
+
+Le tableau \ref{tab:verifications} sépare les caractéristiques établies par
+les fiches des critères qui requièrent le schéma, la simulation et les
+mesures. Il sert de liste de vérification pour la conception du PCB.
+
+\begin{table}[H]
+\centering
+\caption{Vérifications avant validation matérielle.}
+\label{tab:verifications}
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}XX@{}}
+\toprule
+Sujet & Critère à examiner & Moyen de vérification \\
+\midrule
+Alimentations & $V_{GS}=+15/-4$ V en régime établi et lors des défauts ;
+ découplage local & Schéma, séquence de démarrage, mesures de grille \\
+Commande & Haut et bas du même bras interverrouillés ; temps morts et
+ impulsions PWM compatibles & Table de vérité, simulation temporelle,
+ mesures de commande \\
+Isolement & Distances du PCB compatibles avec la contrainte de 800 V de
+ l'énoncé & Revue du schéma, des empreintes et du routage \\
+Surtension & $V_{DS}$ inférieur à 650 V pour les cas de fonctionnement
+ définis ; comparer à la cible de 440 V & Simulation avec parasites,
+ puis mesure différentielle sur le prototype \\
+Snubber & Tension, courant impulsionnel et température des RC compatibles
+ avec leurs fiches & Formes d'onde et calcul thermique, puis mesures \\
+Protection & Mise à l'arrêt du pont lors de surintensité ou de perte
+ d'alimentation de grille & Schéma de protection et essais de défaut \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les alimentations isolées, leurs condensateurs, les résistances de grille
+et la chaîne de protection doivent encore être dimensionnés pour établir
+la nomenclature complète. Le budget inférieur à 100 CHF porte sur tout le
+projet ; les seules fiches techniques ne permettent pas de vérifier son
+respect. La simulation de commutation devra balayer au minimum le courant,
+la tension du bus, l'inductance parasite et les tolérances des composants.
+Elle devra relever la première crête de $V_{DS}$, les excursions de
+$V_{GS}$, les contraintes du condensateur et la puissance dans chaque
+résistance. Ces résultats seront ensuite confrontés aux mesures sur PCB.

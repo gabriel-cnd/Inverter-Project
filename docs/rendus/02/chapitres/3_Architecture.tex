@@ -1,3 +1,25 @@
-\section{Architecture générale du convertisseur}
+\section{Architecture générale}
 
-% Présenter le pont en H, les drivers, les alimentations, les mesures et protections.
+Un pont en H comporte deux bras. Chaque bras comprend un interrupteur haut
+et un interrupteur bas ; leur nœud commun alimente la sortie. Les deux
+nœuds de sortie alimentent le filtre inductif et la charge. La figure
+\ref{fig:pont} montre les domaines de commande et l'emplacement des quatre
+RC. Les références détaillées sont rassemblées dans le tableau
+\ref{tab:composants}, ce qui laisse le dessin lisible.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/pont_en_h.tikz}
+\caption{Architecture de principe du pont. Chaque bloc RC représente un
+réseau entre drain et source du MOSFET adjacent ; ses connexions figurent
+à la figure \ref{fig:snubber}. Les blocs de drivers indiquent l'affectation
+des canaux, détaillée à la figure \ref{fig:gate}.}
+\label{fig:pont}
+\end{figure}
+
+Les deux canaux d'un même driver sont affectés aux interrupteurs haut et bas
+du même bras, afin que leur interverrouillage agisse sur la paire qui peut
+court-circuiter le bus. Les deux sources hautes suivent respectivement les
+nœuds $A$ et $B$ : elles exigent deux références flottantes distinctes. Les
+sources basses rejoignent le retour du bus et peuvent partager ce domaine.
+La figure \ref{fig:domaines} précise ces trois domaines.

@@ -1,0 +1,23 @@
+\begin{tikzpicture}[>=Latex,thick,font=\small]
+ \draw (0,3.3) -- (1.2,3.3);
+ \node[draw,fill=gray!8,minimum width=1.5cm,minimum height=0.55cm]
+ (lp) at (2.25,3.3) {$L_{\mathrm{boucle}}$};
+ \draw (lp.east) -- (7.5,3.3) node[right] {drain};
+ \node[above] at (0.6,3.3) {$+V_{DC}$};
+ \draw (0,0) -- (7.5,0) node[right] {source / retour bus};
+ \node[draw,fill=blue!5,minimum width=1.7cm,minimum height=1.15cm,
+ align=center] (mos) at (3.7,1.65) {MOSFET\\$V_{DS}$};
+ \draw (3.7,3.3)--(mos.north);
+ \draw (mos.south)--(3.7,0);
+ \node[draw,fill=orange!9,minimum width=1.35cm,minimum height=0.65cm]
+ (cap) at (6.2,2.45) {$C_{sn}$};
+ \node[draw,fill=orange!9,minimum width=1.35cm,minimum height=0.65cm]
+ (res) at (6.2,1.05) {$R_{sn}$};
+ \draw (6.2,3.3)--(cap.north);
+ \draw (cap.south)--(res.north);
+ \draw (res.south)--(6.2,0);
+ \draw[<->] (8.6,0.15)--(8.6,3.15)
+ node[midway,right] {$V_{DS}$};
+ \draw[->,orange!75!black] (7.0,2.0)--(7.0,1.4)
+ node[midway,right] {$i_{sn}$};
+\end{tikzpicture}

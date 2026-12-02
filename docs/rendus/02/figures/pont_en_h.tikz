@@ -1,0 +1,31 @@
+\begin{tikzpicture}[>=Latex,thick,font=\small,
+  mos/.style={draw,minimum width=1.4cm,minimum height=0.75cm,fill=blue!5},
+  drv/.style={draw,rounded corners,minimum width=2.4cm,minimum height=0.7cm,fill=green!7},
+  sn/.style={draw,minimum width=1.05cm,minimum height=0.55cm,fill=orange!9}]
+ \draw[very thick] (0,4.7)--(9,4.7) node[right] {$+V_{DC}=400$ V};
+ \draw[very thick] (0,0)--(9,0) node[right] {retour bus};
+ \node[mos] (q1) at (2.5,3.65) {Q1 haut};
+ \node[mos] (q2) at (2.5,1.1) {Q2 bas};
+ \node[mos] (q3) at (6.6,3.65) {Q3 haut};
+ \node[mos] (q4) at (6.6,1.1) {Q4 bas};
+ \foreach \x in {2.5,6.6} {
+   \draw (\x,4.7)--(\x,4.025);
+   \draw (\x,3.275)--(\x,2.35);
+   \draw (\x,1.475)--(\x,0);
+ }
+ \fill (2.5,2.35) circle (2pt) node[above left] {$A$};
+ \fill (6.6,2.35) circle (2pt) node[above right] {$B$};
+ \draw (2.5,2.35)--(3.65,2.35);
+ \node[draw,minimum width=1.1cm,minimum height=0.5cm] (l) at (4.2,2.35) {$L$};
+ \node[draw,minimum width=1.1cm,minimum height=0.5cm] (r) at (5.45,2.35) {$R$};
+ \draw (l.east)--(r.west); \draw (r.east)--(6.6,2.35);
+ \node[sn] at (4.15,3.65) {RC1}; \node[sn] at (4.15,1.1) {RC2};
+ \node[sn] at (8.25,3.65) {RC3}; \node[sn] at (8.25,1.1) {RC4};
+ \node[drv] (d1) at (2.5,-1.0) {Driver du bras A};
+ \node[drv] (d2) at (6.6,-1.0) {Driver du bras B};
+ \node[green!50!black] at (2.5,-0.35) {Q1 / Q2};
+ \node[green!50!black] at (6.6,-0.35) {Q3 / Q4};
+ \node[draw,dashed,align=center] (logic) at (4.55,-2.05) {PWM de la carte TI F2837x};
+ \draw[->,dashed] (logic.north west) -- (d1.south);
+ \draw[->,dashed] (logic.north east) -- (d2.south);
+\end{tikzpicture}

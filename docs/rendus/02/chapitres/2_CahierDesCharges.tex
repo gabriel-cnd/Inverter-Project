@@ -1,3 +1,44 @@
 \section{Cahier des charges}
 
-% Rappeler les exigences utiles au dimensionnement du driver et du snubber.
+L'énoncé du mini-projet \cite{enonce} fixe les conditions du tableau
+\ref{tab:cdc}. La charge résistive constitue la configuration de base ; une
+charge plus complexe n'entre pas dans le dimensionnement nominal ci-dessous.
+
+\begin{table}[htbp]
+\centering
+\caption{Données imposées par l'énoncé et utiles à cette étude.}
+\label{tab:cdc}
+\begin{tabular}{ll}
+\toprule
+Grandeur & Valeur \\
+\midrule
+Topologie & Pont en H monophasé \\
+Tension continue nominale $V_{DC}$ & 400 V \\
+Tension de sortie efficace $V_{AC}$ & 230 V \\
+Puissance nominale $P_N$ & 1 kW \\
+Fréquence de commutation $f_{sw}$ & 40 kHz \\
+Ondulation maximale $\Delta I_L$ & $30\,\%$ de $I_{\mathrm{rms}}$ \\
+THD maximal du courant & $2\,\%$ \\
+Commande & Carte TI F2837x \\
+Carte de puissance & PCB quatre couches ; budget $<100$ CHF \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pour la charge résistive nominale, le courant efficace et la valeur de crête
+sinusoïdale sont
+\begin{equation}\label{eq:courant}
+ I_{\mathrm{rms}}=\frac{P_N}{V_{AC}}
+ =\frac{1000\ \mathrm{W}}{230\ \mathrm{V}}=4{,}35\ \mathrm{A},
+ \qquad \hat I=\sqrt{2}I_{\mathrm{rms}}=6{,}15\ \mathrm{A}.
+\end{equation}
+Si $\Delta I_L$ désigne une valeur crête à crête, la demi-ondulation
+maximale vaut $0{,}15I_{\mathrm{rms}}=0{,}65$ A. Le scénario de courant
+instantané nominal à examiner est alors $\hat I+0{,}65\simeq6{,}8$ A.
+Cette interprétation de l'ondulation devra être rapprochée du modèle du
+filtre. Le courant de 2,5 A obtenu par $P_N/V_{DC}$ est un courant moyen
+côté bus et ne convient pas pour estimer seul la surtension à l'extinction.
+
+L'énoncé demande aussi de tenir compte des distances d'isolement à 800 V
+pour la conception du PCB \cite{enonce}. Cette contrainte concerne le
+routage et ne se déduit pas de la seule tension nominale du bus.

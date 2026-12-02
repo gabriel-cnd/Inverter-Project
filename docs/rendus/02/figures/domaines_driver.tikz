@@ -1,0 +1,18 @@
+\begin{tikzpicture}[>=Latex,thick,font=\small,
+ box/.style={draw,rounded corners,align=center,minimum width=2.35cm,
+ minimum height=0.9cm,fill=blue!5},
+ supply/.style={draw,align=center,minimum width=2.55cm,
+ minimum height=0.78cm,fill=green!7}]
+ \node[box] (logic) at (0,0) {Carte TI F2837x\\PWM A et B};
+ \node[box] (da) at (3.1,1.55) {Driver A\\deux canaux};
+ \node[box] (db) at (3.1,-1.55) {Driver B\\deux canaux};
+ \node[supply] (ha) at (7,2.65) {Haut A : source Q1};
+ \node[supply] (low) at (7,0) {Bas commun : retour bus};
+ \node[supply] (hb) at (7,-2.65) {Haut B : source Q3};
+ \draw[->,dashed] (logic.east) -- (1.55,0) |- (da.west);
+ \draw[->,dashed] (logic.east) -- (1.55,0) |- (db.west);
+ \draw[->,green!50!black] (da.east) -- (5.0,1.55) |- (ha.west);
+ \draw[->,green!50!black] (da.east) -- (4.75,1.55) |- ([yshift=3pt]low.west);
+ \draw[->,green!50!black] (db.east) -- (5.0,-1.55) |- (hb.west);
+ \draw[->,green!50!black] (db.east) -- (4.75,-1.55) |- ([yshift=-3pt]low.west);
+\end{tikzpicture}
